@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maximize Cursor Ultra — Best Practice Guide</title>
+<meta name="description" content="A practical best-practice guide for getting maximum value from a Cursor Ultra subscription: model strategy, cloud agents, workflows, and monitoring.">
+<style>
+  :root {
+    --bg: #0b0d12;
+    --surface: #12151d;
+    --surface-2: #181c26;
+    --border: #262b38;
+    --text: #e6e9f0;
+    --text-dim: #9aa3b5;
+    --accent: #7c8cff;
+    --accent-soft: rgba(124, 140, 255, 0.12);
+    --green: #4ade80;
+    --amber: #fbbf24;
+    --red: #f87171;
+    --mono: "SF Mono", "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+    --radius: 12px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    line-height: 1.65;
+    font-size: 16px;
+  }
+
+  /* ---------- Header ---------- */
+  header {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(11, 13, 18, 0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .header-inner {
+    max-width: 1060px; margin: 0 auto; padding: 14px 24px;
+    display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  }
+  .logo { font-weight: 700; font-size: 15px; letter-spacing: -0.01em; white-space: nowrap; }
+  .logo .dot { color: var(--accent); }
+  nav { display: flex; gap: 4px; flex-wrap: wrap; }
+  nav a {
+    color: var(--text-dim); text-decoration: none; font-size: 13px;
+    padding: 6px 10px; border-radius: 8px; transition: all .15s;
+  }
+  nav a:hover { color: var(--text); background: var(--surface-2); }
+
+  /* ---------- Layout ---------- */
+  main { max-width: 1060px; margin: 0 auto; padding: 0 24px 96px; }
+
+  .hero { padding: 72px 0 40px; }
+  .hero h1 {
+    font-size: clamp(30px, 5vw, 46px); font-weight: 800; letter-spacing: -0.03em;
+    line-height: 1.15; max-width: 720px;
+  }
+  .hero h1 em { font-style: normal; color: var(--accent); }
+  .hero p.lede { margin-top: 18px; font-size: 18px; color: var(--text-dim); max-width: 680px; }
+  .hero .meta { margin-top: 22px; display: flex; gap: 10px; flex-wrap: wrap; }
+  .pill {
+    font-size: 12.5px; padding: 5px 12px; border-radius: 999px;
+    border: 1px solid var(--border); color: var(--text-dim); background: var(--surface);
+  }
+  .pill strong { color: var(--text); font-weight: 600; }
+
+  section { padding: 44px 0 8px; border-top: 1px solid var(--border); margin-top: 44px; }
+  section:first-of-type { border-top: none; margin-top: 0; }
+  .kicker {
+    font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 10px;
+  }
+  h2 { font-size: 27px; font-weight: 750; letter-spacing: -0.02em; margin-bottom: 14px; }
+  h3 { font-size: 18px; font-weight: 650; margin: 28px 0 10px; }
+  p { color: var(--text-dim); margin-bottom: 14px; max-width: 760px; }
+  p strong, li strong { color: var(--text); }
+  ul, ol { color: var(--text-dim); margin: 0 0 16px 22px; max-width: 740px; }
+  li { margin-bottom: 7px; }
+  code {
+    font-family: var(--mono); font-size: 0.86em;
+    background: var(--surface-2); border: 1px solid var(--border);
+    padding: 2px 6px; border-radius: 6px; color: #c9d4ff;
+  }
+  pre {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 18px 20px; overflow-x: auto; margin: 16px 0 22px; max-width: 760px;
+  }
+  pre code { background: none; border: none; padding: 0; font-size: 13.5px; line-height: 1.7; }
+
+  /* ---------- Cards ---------- */
+  .grid { display: grid; gap: 14px; margin: 22px 0; }
+  .grid.cols-2 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  .grid.cols-3 { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px 22px;
+  }
+  .card h4 { font-size: 15px; font-weight: 650; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+  .card p { font-size: 14px; margin-bottom: 0; }
+  .card .num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 24px; height: 24px; border-radius: 7px; flex-shrink: 0;
+    background: var(--accent-soft); color: var(--accent); font-size: 12.5px; font-weight: 700;
+  }
+
+  /* ---------- Tables ---------- */
+  .table-wrap { overflow-x: auto; margin: 18px 0 24px; border: 1px solid var(--border); border-radius: var(--radius); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 560px; }
+  th {
+    text-align: left; padding: 12px 16px; background: var(--surface-2);
+    font-weight: 650; font-size: 12.5px; letter-spacing: 0.04em; text-transform: uppercase;
+    color: var(--text-dim); border-bottom: 1px solid var(--border);
+  }
+  td { padding: 12px 16px; border-bottom: 1px solid var(--border); color: var(--text-dim); vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  td:first-child { color: var(--text); font-weight: 550; }
+
+  /* ---------- Callouts ---------- */
+  .callout {
+    border-radius: var(--radius); padding: 16px 20px; margin: 18px 0 24px;
+    border: 1px solid; font-size: 14.5px; max-width: 760px;
+  }
+  .callout p { margin: 0; font-size: inherit; }
+  .callout.tip    { background: rgba(74, 222, 128, .06); border-color: rgba(74, 222, 128, .25); }
+  .callout.tip    strong { color: var(--green); }
+  .callout.warn   { background: rgba(251, 191, 36, .06); border-color: rgba(251, 191, 36, .25); }
+  .callout.warn   strong { color: var(--amber); }
+  .callout.danger { background: rgba(248, 113, 113, .06); border-color: rgba(248, 113, 113, .25); }
+  .callout.danger strong { color: var(--red); }
+
+  .good, .bad { font-family: var(--mono); font-size: 13px; display: block; padding: 10px 14px; border-radius: 8px; margin: 6px 0; }
+  .good { background: rgba(74, 222, 128, .07); color: #b8f0cd; }
+  .bad  { background: rgba(248, 113, 113, .07); color: #f5c1c1; text-decoration: line-through; text-decoration-color: rgba(248,113,113,.5); }
+
+  /* ---------- Checklist ---------- */
+  .check { list-style: none; margin-left: 0; }
+  .check li { padding-left: 30px; position: relative; }
+  .check li::before {
+    content: "✓"; position: absolute; left: 0; top: 1px;
+    width: 20px; height: 20px; border-radius: 6px; font-size: 12px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--accent-soft); color: var(--accent);
+  }
+
+  footer {
+    border-top: 1px solid var(--border); padding: 32px 24px; text-align: center;
+    color: var(--text-dim); font-size: 13.5px;
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  @media (max-width: 720px) {
+    .hero { padding: 44px 0 28px; }
+    nav { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo">Maximize Cursor<span class="dot"> Ultra</span></div>
+    <nav>
+      <a href="#plan">The Plan</a>
+      <a href="#models">Models</a>
+      <a href="#workflows">Workflows</a>
+      <a href="#cloud">Cloud Agents</a>
+      <a href="#customize">Customize</a>
+      <a href="#quality">Quality</a>
+      <a href="#monitor">Monitor</a>
+      <a href="#checklist">Checklist</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <div class="hero">
+    <h1>Stop using Ultra like a faster autocomplete. Run it as a <em>team of agents</em> you direct.</h1>
+    <p class="lede">
+      Cursor Ultra gives you 20× agent limits, a $400/month frontier-model allowance, and an automation
+      layer most subscribers never touch. This guide covers the practices that turn the subscription
+      into compounding output.
+    </p>
+    <div class="meta">
+      <span class="pill"><strong>$200</strong>/mo ($160 annual)</span>
+      <span class="pill"><strong>20×</strong> Pro agent limits</span>
+      <span class="pill"><strong>$400</strong>/mo frontier models</span>
+      <span class="pill"><strong>Unlimited</strong> Tab</span>
+    </div>
+  </div>
+
+  <section id="plan">
+    <div class="kicker">01 · Know what you bought</div>
+    <h2>Ultra is three budgets, not one</h2>
+    <p>Most people only understand one of Ultra's usage pools. There are three, and maximizing the plan means keeping all of them busy.</p>
+    <div class="grid cols-3">
+      <div class="card">
+        <h4><span class="num">1</span>Cursor Models pool</h4>
+        <p>Composer and Cursor-native models. Effectively unmetered for normal heavy use — volume work is free at the margin.</p>
+      </div>
+      <div class="card">
+        <h4><span class="num">2</span>$400 frontier pool</h4>
+        <p>Claude, GPT, and Gemini families billed at API rates against your allowance. Your budget for quality-critical work.</p>
+      </div>
+      <div class="card">
+        <h4><span class="num">3</span>20× agent limits</h4>
+        <p>Separate from the dollar pools. This is what makes parallel and background agent workflows viable all day.</p>
+      </div>
+    </div>
+    <h3>The break-even math</h3>
+    <div class="table-wrap">
+      <table>
+        <tr><th>Your monthly frontier usage</th><th>Best plan</th><th>Why</th></tr>
+        <tr><td>Under ~$180</td><td>Pro+ ($60)</td><td>$70 included + occasional overage is cheaper</td></tr>
+        <tr><td>~$180–210</td><td>Borderline</td><td>Annual Ultra billing ($160/mo) tips it to Ultra</td></tr>
+        <tr><td>Over ~$210</td><td>Ultra</td><td>You pay $200 for $400 of usage — a 2× discount</td></tr>
+      </table>
+    </div>
+    <div class="callout tip"><p><strong>Bottom line:</strong> if you're consistently under $180 of usage, either delegate more (this guide) or downgrade. Both outcomes save money.</p></div>
+  </section>
+
+  <section id="models">
+    <div class="kicker">02 · Model strategy</div>
+    <h2>Route every task to the cheapest model that does it well</h2>
+    <div class="table-wrap">
+      <table>
+        <tr><th>Task</th><th>Model tier</th><th>Rationale</th></tr>
+        <tr><td>Boilerplate, renames, mechanical edits</td><td>Cursor models</td><td>Fast and effectively free on Ultra</td></tr>
+        <tr><td>Standard features, familiar stacks</td><td>Cursor or mid-tier frontier</td><td>Quality gap rarely matters</td></tr>
+        <tr><td>Complex multi-file refactors</td><td>Frontier</td><td>Planning quality compounds</td></tr>
+        <tr><td>Architecture, tricky debugging</td><td>Frontier thinking tiers</td><td>This is what the $400 is for</td></tr>
+        <tr><td>Tests, docs</td><td>Cursor models</td><td>High volume, verifiable output</td></tr>
+        <tr><td>Review passes</td><td>Frontier</td><td>Catching subtle bugs pays for itself</td></tr>
+      </table>
+    </div>
+    <h3>Four routing rules</h3>
+    <ul>
+      <li><strong>Default cheap, escalate deliberately.</strong> Start on a Cursor model; move up when you see the agent struggling.</li>
+      <li><strong>Multi-model runs on hard problems only.</strong> Running one prompt across 2–3 models and picking the winner is powerful for architecture-level work — and pure waste on routine tasks.</li>
+      <li><strong>Big context ≠ better results.</strong> Frontier tokens spent on 50 irrelevant attached files is the fastest way to drain the pool. Let the agent search.</li>
+      <li><strong>Thinking variants for depth, not execution.</strong> Plan on expensive models; execute an approved plan on cheap ones.</li>
+    </ul>
+    <div class="callout danger"><p><strong>Pool drains to avoid:</strong> retry spirals on expensive models, attaching entire directories "for context", one endless conversation instead of fresh chats, and thinking models running test loops.</p></div>
+  </section>
+
+  <section id="workflows">
+    <div class="kicker">03 · Daily workflows</div>
+    <h2>Plan first, prompt precisely, parallelize everything</h2>
+
+    <h3>Plan Mode is the highest-ROI habit</h3>
+    <p>Press <code>Shift+Tab</code> in the agent input. The agent researches your codebase, asks clarifying questions, and produces a reviewable plan before writing code. A good plan on a cheap model usually beats a vague prompt on a frontier model. If output is wrong, <strong>revert and refine the plan</strong> — never patch through ten follow-ups.</p>
+
+    <h3>Specific prompts converge in 1 attempt, not 5</h3>
+    <span class="bad">add tests for auth</span>
+    <span class="good">Write tests for auth.ts covering the logout edge case. Follow patterns in __tests__/. No mocks. Run the suite and iterate until green.</span>
+    <p style="margin-top:12px">Always include: the goal, how to verify it, patterns to follow, and boundaries not to cross.</p>
+
+    <h3>Context discipline</h3>
+    <ul>
+      <li><strong>Fresh chat per task</strong> — long conversations accumulate noise and bill more per message</li>
+      <li><strong>Tag only files you know matter</strong> — the agent's search finds the rest</li>
+      <li><code>@Chats</code> to reference history, <code>@Branch</code> to orient on current work</li>
+    </ul>
+
+    <h3>Three kinds of parallelism</h3>
+    <div class="grid cols-3">
+      <div class="card"><h4>Worktrees</h4><p>Each local agent gets an isolated git worktree. Run 2–3 independent tasks at once; click Apply to merge the winner.</p></div>
+      <div class="card"><h4>Multi-model</h4><p>Same prompt, several models, side-by-side comparison. Reserve for genuinely hard problems.</p></div>
+      <div class="card"><h4>Cloud agents</h4><p>Background sandboxes that open PRs while you do something else. The biggest lever — see below.</p></div>
+    </div>
+  </section>
+
+  <section id="cloud">
+    <div class="kicker">04 · Cloud agents</div>
+    <h2>The single biggest Ultra multiplier</h2>
+    <p>Cloud agents clone your repo into a remote sandbox, work autonomously on their own branch, and open a PR when done. Your 20× limits exist precisely so you can run several at once — from the editor, <a href="https://cursor.com/agents" style="color:var(--accent)">cursor.com/agents</a>, your phone, or Slack with <code>@Cursor</code>.</p>
+
+    <h3>What to delegate</h3>
+    <div class="table-wrap">
+      <table>
+        <tr><th>Great for cloud</th><th>Keep local</th></tr>
+        <tr><td>Bug fixes that surfaced mid-task</td><td>Exploratory design iteration</td></tr>
+        <tr><td>Test generation, docs, dependency bumps</td><td>Work needing local-only secrets/hardware</td></tr>
+        <tr><td>Well-scoped features with clear specs</td><td>Tight pair-programming loops</td></tr>
+      </table>
+    </div>
+
+    <h3>Patterns that compound</h3>
+    <ul>
+      <li><strong>The overnight batch:</strong> queue agents on independent tasks before signing off; wake up to PRs</li>
+      <li><strong>The backlog burner:</strong> one agent per small backlog item every Friday; Monday is review day</li>
+      <li><strong>Slack-driven fixes:</strong> <code>@Cursor</code> on a bug-report thread → agent reads context, fixes, links a PR back</li>
+      <li><strong>Best-of-N:</strong> same hard task to 2–3 agents, merge the best PR</li>
+    </ul>
+
+    <div class="callout warn"><p><strong>Do the environment setup once.</strong> Configure the install script, add secrets via Dashboard → Cloud Agents → Secrets, and use prebuilt snapshots. Agents that boot clean in seconds beat agents that fail on missing dependencies — fix the environment, not the prompt.</p></div>
+    <div class="callout tip"><p><strong>Give unattended agents machine-checkable goals</strong> — "iterate until <code>npm test</code> passes." An agent that can verify its work fixes its own mistakes; one that can't ships them to you.</p></div>
+  </section>
+
+  <section id="customize">
+    <div class="kicker">05 · Customization</div>
+    <h2>One good rule makes every future agent smarter</h2>
+    <p>Rules, skills, hooks, and MCP are zero-marginal-cost leverage: written once, inherited by every local and cloud agent on every model.</p>
+    <div class="table-wrap">
+      <table>
+        <tr><th>Mechanism</th><th>Lives in</th><th>Use for</th></tr>
+        <tr><td>Rules</td><td><code>.cursor/rules/</code></td><td>Always-on: commands, conventions, canonical file pointers</td></tr>
+        <tr><td>AGENTS.md</td><td>Repo root</td><td>Project map for agents that start cold (especially cloud)</td></tr>
+        <tr><td>Skills</td><td><code>.cursor/skills/&lt;name&gt;/SKILL.md</code></td><td>On-demand workflows: /pr, release process, fix-issue</td></tr>
+        <tr><td>Hooks</td><td><code>.cursor/hooks.json</code></td><td>Automation around the agent, e.g. grind-until-tests-pass loops</td></tr>
+        <tr><td>MCP</td><td>Cursor settings</td><td>Slack, databases, Sentry, Figma — remove copy-paste steps</td></tr>
+      </table>
+    </div>
+    <h3>A rules file that earns its context</h3>
+<pre><code># Commands
+- `npm run test` — run tests (prefer single files for speed)
+- `npm run typecheck` — run after code changes
+
+# Style
+- ES modules only; see components/Button.tsx for canonical structure
+
+# Workflow
+- API routes go in app/api/ following existing patterns</code></pre>
+    <div class="callout tip"><p><strong>The golden rule of rules:</strong> add one only after the agent makes the same mistake twice. Keep rules short; long procedures belong in skills. Check everything into git so teammates and cloud agents inherit it.</p></div>
+  </section>
+
+  <section id="quality">
+    <div class="kicker">06 · Quality &amp; review</div>
+    <h2>High throughput is only sustainable with a review stack</h2>
+    <div class="table-wrap">
+      <table>
+        <tr><th>Stage</th><th>Tool</th><th>Catches</th></tr>
+        <tr><td>During generation</td><td>Diff view</td><td>Wrong direction, early — click Stop and redirect</td></tr>
+        <tr><td>After generation</td><td>Review → Find Issues</td><td>Line-level problems in proposed edits</td></tr>
+        <tr><td>Before commit</td><td>Agent Review (Source Control)</td><td>Issues across all local changes vs main</td></tr>
+        <tr><td>On the PR</td><td>Bugbot</td><td>Subtle bugs and edge cases — including agent-authored PRs</td></tr>
+      </table>
+    </div>
+    <h3>TDD makes unattended agents trustworthy</h3>
+    <ol>
+      <li>Ask for tests from expected input/output pairs — explicitly no implementation yet</li>
+      <li>Confirm they fail, then commit the tests</li>
+      <li>Ask for an implementation that passes without modifying tests, iterating until green</li>
+    </ol>
+    <h3>Debug Mode for stubborn bugs</h3>
+    <p>When chat loops on a bug: Debug Mode generates hypotheses, instruments your code with logging, has you reproduce the issue, and fixes based on runtime evidence. Best for race conditions, performance issues, and "it used to work" regressions.</p>
+  </section>
+
+  <section id="monitor">
+    <div class="kicker">07 · Monitoring</div>
+    <h2>Ten minutes a week keeps the $400 honest</h2>
+    <div class="table-wrap">
+      <table>
+        <tr><th>Dashboard signal</th><th>Action</th></tr>
+        <tr><td>Consistently under $180/mo</td><td>Delegate more, or downgrade to Pro+ — both are wins</td></tr>
+        <tr><td>One chat = 20% of spend</td><td>Fresh chats per task; revert-and-replan, not follow-up spirals</td></tr>
+        <tr><td>Expensive model, mechanical work</td><td>Default to Cursor models; escalate deliberately</td></tr>
+        <tr><td>Hitting $400 early</td><td>Shift volume to Cursor models; tighten contexts</td></tr>
+      </table>
+    </div>
+    <p>The real maximization metric isn't dollar utilization — it's <strong>delegated output</strong>: agent-authored PRs merged per week, backlog items that cleared themselves. If that grows month over month, the subscription is compounding.</p>
+  </section>
+
+  <section id="checklist">
+    <div class="kicker">08 · Start today</div>
+    <h2>The 90-minute setup</h2>
+    <ul class="check">
+      <li>Add <code>.cursor/rules/</code> with commands + 2–3 conventions to your main repo</li>
+      <li>Write an <code>AGENTS.md</code> with architecture and definition of done</li>
+      <li>Add a <code>/pr</code> skill; commit everything so cloud agents inherit it</li>
+      <li>Configure your cloud agent environment (install script + secrets) and test with one trivial task</li>
+      <li>Enable Bugbot on your most active repo</li>
+      <li>Install the mobile app; turn on completion notifications</li>
+      <li>Use Plan Mode (<code>Shift+Tab</code>) on your next feature-sized task</li>
+      <li>Queue 2–3 cloud agents on backlog items before ending each day</li>
+    </ul>
+    <div class="callout tip"><p><strong>Full playbook:</strong> the complete guides, templates, and checklists live in this repository — see the <a href="https://github.com/bsudharsh1979/maximize-cursor-ultra" style="color:var(--accent)">README</a>.</p></div>
+  </section>
+
+</main>
+
+<footer>
+  Part of <a href="https://github.com/bsudharsh1979/maximize-cursor-ultra">maximize-cursor-ultra</a> ·
+  Plan details verified August 2026 · Prices and limits change — check <a href="https://cursor.com/pricing">cursor.com/pricing</a>
+</footer>
+
+</body>
+</html>

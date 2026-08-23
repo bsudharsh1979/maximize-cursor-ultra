@@ -20,6 +20,10 @@ A practical playbook for getting full value out of Cursor Ultra ($200/mo) — th
 
 > Stop using Ultra like a faster autocomplete. Use it as a **team of parallel agents** you direct: plan locally, fan out to cloud agents, review with Bugbot, and let the $400 pool fund frontier models on the tasks where model quality actually matters.
 
+## Single-page HTML guide
+
+Prefer one page? Open [`index.html`](index.html) — the full best-practice guide as a styled, self-contained web page (also published via GitHub Pages if enabled).
+
 ## Guides
 
 Read in order, or jump to what you need:
