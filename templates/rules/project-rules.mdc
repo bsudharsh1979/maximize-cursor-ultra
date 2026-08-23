@@ -1,0 +1,29 @@
+---
+description: Core project conventions and commands
+alwaysApply: true
+---
+
+# Commands
+
+- `npm run dev` — start the dev server
+- `npm run test` — run tests (prefer single test files for speed: `npm run test -- path/to/file`)
+- `npm run typecheck` — run the typechecker
+- `npm run lint` — run the linter
+
+# Code style
+
+- Use ES modules (import/export), not CommonJS (require)
+- Destructure imports when possible: `import { foo } from 'bar'`
+- See `src/components/Button.tsx` for canonical component structure
+
+# Workflow
+
+- Always run typecheck after making a series of code changes
+- API routes go in `app/api/` following existing patterns
+- Never edit generated files (anything in `dist/`, `*.generated.ts`)
+
+<!--
+CUSTOMIZE: Replace commands and paths with your project's.
+Keep this file short. Add a rule only when the agent repeats a mistake.
+Long procedural workflows belong in .cursor/skills/, not here.
+-->
